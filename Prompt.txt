@@ -1,0 +1,87 @@
+Crea una página web de una sola pantalla scrollable, como un único archivo
+HTML autocontenido (CSS y JS dentro del mismo archivo), responsiva y lista
+para publicar.
+
+Proyecto: "HandSign AI", traductor de Lenguaje de Señas Peruano (LSP) a
+texto basado en inteligencia artificial. Proyecto académico de Ingeniería de
+la Universidad de Lima, curso Inteligencia Artificial Aplicada.
+
+Funcionamiento: carga de una imagen donde se realiza la seña → extracción de
+puntos clave de manos, rostro y cuerpo con MediaPipe → clasificación con un
+modelo LSTM → texto traducido.
+
+Identidad visual de "HandSign AI":
+- Estilo: formal, sobrio y elegante. Debe transmitir seriedad académica y
+  profesionalismo, como un producto institucional. Nada infantil ni
+  recargado: sin emojis, sin ilustraciones caricaturescas, sin degradados
+  llamativos.
+- Paleta:
+  · Azul marino profundo (#0B1F3A) como color principal
+  · Azul medio (#1E3A5F) para elementos secundarios y hover
+  · Azul acento suave (#3B6EA5) para enlaces, íconos y detalles
+  · Blanco (#FFFFFF) como fondo principal
+  · Gris azulado muy claro (#F4F6FA) para secciones alternas y tarjetas
+  · Texto: #0B1F3A sobre blanco; blanco sobre azul marino
+  · Bordes finos en #D9E0EB
+- Tipografía: una serif elegante para títulos (por ejemplo Playfair Display
+  o Cormorant Garamond) y una sans-serif limpia para el texto (Inter o
+  Source Sans 3). Jerarquía clara, mucho interlineado.
+- Detalles: esquinas redondeadas sutiles (8 px), sombras suaves y difusas,
+  mucho espacio en blanco, líneas finas como separadores, íconos de trazo
+  delgado (estilo Lucide). Animaciones discretas y lentas.
+- Accesibilidad: contraste WCAG AA o superior, tipografía legible, sin
+  depender del audio.
+
+Secciones:
+1. Barra de navegación fija y minimalista con el nombre "HandSign AI" y
+   enlaces a las secciones.
+2. Hero (portada): fondo azul marino #0B1F3A con texto y trazos blancos.
+   Titular formal "Traducción de Lenguaje de Señas", subtítulo que explique
+   la traducción de LSP a texto con IA a partir de una imagen, botón
+   principal "Probar traductor" y botón secundario "Conocer el proyecto".
+   A la derecha, una ilustración de una mano abierta dibujada solo con
+   líneas blancas: contorno tenue y esqueleto de 21 puntos clave unidos por
+   líneas finas, con una animación lenta de trazado que ocurre una sola
+   vez. En celular, la mano va debajo del texto.
+3. Contexto y problema, sobre fondo blanco: más de 2500 millones de personas
+   tendrán algún grado de pérdida auditiva según la OMS; en Perú, más de
+   53 mil personas con discapacidad auditiva; la LSP es lengua oficial
+   desde la Ley N.° 29535. Presentar como tres cifras destacadas.
+4. Cómo funciona: diagrama horizontal de 4 etapas (Carga de imagen,
+   Extracción de características, Clasificación LSTM, Texto traducido) con
+   íconos de trazo fino y conectores.
+5. Demo "Probar el traductor": el usuario sube una imagen donde aparece una
+   persona haciendo una seña, y la página muestra su traducción a texto.
+   - Carga: botón "Subir imagen" y también arrastrar y soltar. Formatos
+     JPG, PNG y WebP, con un tamaño máximo de 5 MB.
+   - Vista previa de la imagen con un overlay de puntos clave dibujado
+     encima (en esta versión simulado y solo de la mano; el modelo final
+     incluirá rostro y cuerpo), un botón "Traducir" y otro "Quitar imagen"
+     para subir una distinta.
+   - Panel de subtítulos grande con la traducción y el nivel de confianza.
+   - Por ahora usa predicciones simuladas y aísla todo en una función
+     predictSign(imagen) para conectar después el modelo real; debe
+     devolver una promesa con { label, confidence }.
+   - Estados: sin imagen cargada (invitación a subir una), procesando
+     (cargando), formato o tamaño no válido, no se detectan manos en la
+     imagen (con sugerencias: buena iluminación, manos visibles, fondo
+     despejado) y resultado.
+   - La imagen se procesa únicamente en el navegador: no se envía ni se
+     almacena. Indicarlo con una nota breve.
+   - Accesible: botón operable con teclado, mensajes de estado anunciados
+     con aria-live y texto alternativo en la imagen cargada.
+6. Resultados de investigaciones previas: gráfico de barras con
+   Galvis-Serrano et al. (2019) 88,4 %; Muñoz-Galindez y Vargas-Cañas (2023)
+   CNN estático 67 % y CNN+LSTM 76 %; Heredia et al. (2024) 99,69 %. Incluir
+   una nota que indique que provienen de experimentos distintos y no son
+   comparables de forma directa. Añadir una matriz de confusión de ejemplo
+   como heatmap en tonos azules, marcada como "datos ilustrativos".
+7. Equipo: tarjetas sobrias de los 4 integrantes (Ricardo César Dioses Solís,
+   Allison Yuriee Machado Yataco, Jennifer Yamile Carrión Arango, Gabriel
+   Alejandro Valentino Rojas Arévalo), con la profesora Rocio Del Pilar
+   Checa Fernandez.
+8. Footer azul marino con aviso de prototipo académico, Universidad de
+   Lima y enlace al repositorio.
+
+Texto en español, tono formal. El gráfico debe estar dibujado en SVG o
+canvas dentro del mismo archivo, sin depender de librerías externas.

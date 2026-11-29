@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HandSign AI · Verificador de Lenguaje de Señas Peruano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<style>
+:root{--navy:#0B1F3A;--mid:#1E3A5F;--acc:#3B6EA5;--bg:#fff;--alt:#F4F6FA;--tx:#0B1F3A;--bd:#D9E0EB;--mut:#4A5A73;--lnk:#3B6EA5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1726;--alt:#14223A;--tx:#E8EDF5;--bd:#27364F;--mut:#A9B6CB;--lnk:#8DB4E2;color-scheme:dark}}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 17px/1.75 Inter,"Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Playfair Display","Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.25;margin:0 0 .6em}
+h2{font-size:clamp(1.7rem,3.5vw,2.3rem)}h3{font-size:1.2rem}
+p{margin:0 0 1em}a{color:var(--lnk)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+section{padding:88px 0;border-top:1px solid var(--bd)}
+.alt{background:var(--alt)}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lnk);font-weight:600;margin-bottom:.8em}
+.lead{max-width:680px;color:var(--mut)}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--navy);padding:env(safe-area-inset-top,0px) 0 0;border-bottom:1px solid rgba(255,255,255,.12)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+nav b{font-family:"Playfair Display",Georgia,serif;font-weight:500;color:#fff;font-size:1.15rem;letter-spacing:.02em;white-space:nowrap}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;font-size:.88rem;opacity:.88;white-space:nowrap}nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.hero{background:var(--navy);color:#fff;padding:150px 0 96px;border:0}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.4rem);color:#fff}
+.hero p{color:#DCE5F2;max-width:520px}
+.btn{display:inline-block;padding:13px 26px;border-radius:8px;font:600 .95rem Inter,sans-serif;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background .4s,border-color .4s}
+.btn-p{background:#fff;color:var(--navy)}.btn-p:hover{background:#DCE5F2}
+.btn-s{border-color:rgba(255,255,255,.5);color:#fff;background:transparent}.btn-s:hover{background:var(--mid)}
+.btn:focus-visible,.drop:focus-visible,a:focus-visible{outline:3px solid #8DB4E2;outline-offset:3px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+#hand{width:100%;max-width:360px;margin:0 auto;display:block}
+.ln{stroke:#fff;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:dr 2.8s ease forwards}
+.pt{fill:#fff;opacity:0;animation:fi 1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fi{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ln,.pt{animation:none;stroke-dashoffset:0;opacity:1}html{scroll-behavior:auto}}
+.grid3,.grid4{display:grid;gap:24px}.grid3{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--alt);border:1px solid var(--bd);border-radius:8px;padding:28px;box-shadow:0 8px 24px rgba(11,31,58,.06)}
+.alt .card{background:var(--bg)}
+.stat{font-family:"Playfair Display",Georgia,serif;font-size:2.7rem;line-height:1.1;color:var(--tx);margin-bottom:.3em}
+.stat+p{color:var(--mut);margin:0;font-size:.95rem}
+.step{text-align:center;position:relative}
+.step svg{width:44px;height:44px;stroke:var(--lnk);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+.step small{color:var(--lnk);font-weight:600;letter-spacing:.1em}
+.step p{font-size:.92rem;color:var(--mut);margin:0}
+.step:not(:last-child)::after{content:"";position:absolute;top:34px;right:-24px;width:24px;border-top:1px solid var(--lnk)}
+.demo{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+.drop{border:1.5px dashed var(--acc);border-radius:8px;padding:46px 20px;text-align:center;background:var(--bg);cursor:pointer;transition:background .4s}
+.drop.on{background:var(--alt)}
+.drop svg{width:36px;height:36px;stroke:var(--lnk);fill:none;stroke-width:1.4}
+.stage{position:relative;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#000;line-height:0}
+.stage img{width:100%;max-height:420px;object-fit:contain;display:block}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.b2{background:var(--navy);color:#fff}.b2:hover{background:var(--mid)}.b2[disabled]{opacity:.45;cursor:not-allowed}
+.b3{background:transparent;color:var(--tx);border-color:var(--bd)}.b3:hover{border-color:var(--acc)}
+.sub{background:var(--navy);color:#fff;border-radius:8px;padding:32px;min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.sub .k{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#B9C9E0}
+.sub .w{font-family:"Playfair Display",Georgia,serif;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.2;margin:.2em 0}
+.sub .m{font-size:1rem;color:#DCE5F2}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;transition:width 1s}
+.sug{margin:10px 0 0;padding-left:20px;font-size:.95rem;color:#DCE5F2}
+.note{font-size:.85rem;color:var(--mut);margin-top:14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.9);border-radius:8px;pointer-events:none}.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;margin-top:12px}
+.spin{width:28px;height:28px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;margin-bottom:12px}@keyframes sp{to{transform:rotate(360deg)}}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl th,.tbl td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd)}.tbl th{font-weight:600}
+.ol{margin:0;padding-left:20px;font-size:.92rem;color:var(--mut)}.ol li{margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border:1px solid var(--bd);border-radius:6px;padding:2px 10px;font-size:.85rem;background:var(--bg)}
+pre{background:var(--navy);color:#E6EDF7;border-radius:8px;padding:20px;overflow-x:auto;font:.82rem/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.chart{overflow-x:auto}.chart svg{min-width:520px;width:100%;height:auto;display:block}
+svg text{fill:var(--tx);font-family:Inter,sans-serif}
+.tag{display:inline-block;font-size:.75rem;border:1px solid var(--bd);border-radius:6px;padding:1px 10px;color:var(--mut);margin-left:8px;vertical-align:middle}
+.mono{width:64px;height:64px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font:500 1.3rem "Playfair Display",Georgia,serif;margin-bottom:14px}
+.card h3{margin-bottom:.2em;font-size:1.05rem}
+footer{background:var(--navy);color:#DCE5F2;padding:56px 0;font-size:.92rem}footer a{color:#fff}footer b{font-family:"Playfair Display",Georgia,serif;font-size:1.2rem;color:#fff;font-weight:500}
+@media(max-width:860px){.hero .wrap,.demo,.two{grid-template-columns:1fr}.grid3,.grid4{grid-template-columns:1fr 1fr}.step:not(:last-child)::after{display:none}.hero{padding-top:120px}}
+@media(max-width:560px){.grid3,.grid4{grid-template-columns:1fr}section{padding:64px 0}nav b{font-size:1rem}}
+</style>
+</head>
+<body>
+<nav aria-label="Principal"><div class="wrap"><b>HandSign AI</b>
+<ul><li><a href="#contexto">Contexto</a></li><li><a href="#funcionamiento">Funcionamiento</a></li><li><a href="#demo">Demo</a></li><li><a href="#dataset">Dataset</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#equipo">Equipo</a></li></ul></div></nav>
+
+<header class="hero"><div class="wrap">
+<div><p class="eyebrow" style="color:#B9C9E0">Universidad de Lima · Ingeniería</p>
+<h1>Verificación de Lenguaje de Señas</h1>
+<p>HandSign AI verifica la precisión de las señas del abecedario del Lenguaje de Señas Peruano (LSP) mediante inteligencia artificial, a partir de una imagen o de la cámara en la que una persona realiza una seña.</p>
+<div class="cta"><a class="btn btn-p" href="#demo">Probar verificador</a><a class="btn btn-s" href="#contexto">Conocer el proyecto</a></div></div>
+<svg id="hand" viewBox="0 0 300 360" role="img" aria-label="Mano abierta representada con 21 puntos clave unidos por líneas"></svg>
+</div></header>
+
+<section id="contexto"><div class="wrap">
+<p class="eyebrow">Contexto y problema</p><h2>Una barrera de comunicación vigente</h2>
+<p class="lead">La comunicación entre personas sordas y oyentes sigue dependiendo de intérpretes escasos. Una herramienta de verificación con inteligencia artificial ofrece retroalimentación rápida sobre la correcta ejecución de las señas.</p>
+<div class="grid3" style="margin-top:36px">
+<div class="card"><div class="stat">+2500 M</div><p>de personas tendrán algún grado de pérdida auditiva, según la OMS.</p></div>
+<div class="card"><div class="stat">+53 mil</div><p>personas con discapacidad auditiva en el Perú.</p></div>
+<div class="card"><div class="stat">Ley N.° 29535</div><p>reconoce la Lengua de Señas Peruana como lengua oficial.</p></div></div>
+</div></section>
+
+<section id="funcionamiento" class="alt"><div class="wrap">
+<p class="eyebrow">Cómo funciona</p><h2>De la imagen a la verificación en cuatro etapas</h2>
+<div class="grid4" style="margin-top:40px" id="steps"></div>
+</div></section>
+
+<section id="demo"><div class="wrap">
+<p class="eyebrow">Demo</p><h2>Probar el verificador</h2>
+<p class="lead">Active la cámara o suba una imagen con una seña del abecedario. La página verifica la seña y muestra su precisión; el modelo, entrenado con Teachable Machine, cubre las letras A, B, C y D.</p>
+<div class="demo" style="margin-top:32px">
+<div>
+<div class="card" style="padding:18px;margin-bottom:16px">
+<p style="margin:0 0 10px"><b>Modelo entrenado · letras A–D</b> <span class="tag" id="mst">cargando…</span></p>
+<div class="row" style="margin-top:0"><button class="btn b2" id="cam" type="button">Activar cámara</button></div>
+<label class="chk"><input type="checkbox" id="flip" checked> Reflejar la cámara</label>
+<p class="note" style="margin:8px 0 0">Modelo MobileNet entrenado con Teachable Machine (imágenes de 224×224 px). Se ejecuta en su navegador.</p></div>
+<div id="drop" class="drop" role="button" tabindex="0" aria-label="Subir imagen: haga clic o arrastre un archivo">
+<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+<p style="margin:.6em 0 0"><b>Subir imagen</b> o arrastrar y soltar</p><p class="note" style="margin:0">JPG, PNG o WebP · máximo 5 MB</p></div>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<div id="prev" hidden><div class="stage"><img id="img" alt=""><canvas id="ov" aria-hidden="true"></canvas></div></div>
+<div id="camwrap" hidden><div class="stage"><video id="vid" playsinline muted aria-label="Vista de la cámara" style="width:100%;display:block;transform:scaleX(-1)"></video><div class="guide" id="guide" aria-hidden="true"></div></div><p class="note" style="margin-top:8px">Coloque la mano dentro del recuadro: el modelo analiza solo esa zona. Si la cámara no se activa en esta vista, abra la página en su propia pestaña o suba una imagen.</p></div>
+<div class="row"><button class="btn b2" id="go" disabled>Verificar</button><button class="btn b3" id="rm" disabled>Quitar imagen</button></div>
+<p class="note">La imagen, el video de la cámara y el modelo se procesan únicamente en su navegador: no se envían ni se almacenan.</p>
+</div>
+<div class="sub" id="out" aria-live="polite" aria-atomic="true"></div><div class="sr" id="sr" aria-live="polite"></div>
+</div></div></section>
+
+<section id="dataset" class="alt"><div class="wrap">
+<p class="eyebrow">Dataset</p><h2>Conjunto de imágenes de las señas</h2>
+<p class="lead">El modelo de la demo se entrenó con un dataset propio, construido a partir de distintas imágenes de cada seña del alfabeto dactilológico de la LSP.</p>
+<div class="two" style="margin-top:32px">
+<div class="card"><h3>Clases</h3><div class="chips" id="chips"></div><p class="note">Una clase por letra. Esta primera versión cubre las cuatro primeras letras del alfabeto: A, B, C y D.</p></div>
+<div class="card"><h3>Características</h3><ol class="ol"><li>Imágenes estáticas separadas en carpetas según la letra.</li><li>Al menos cuarenta imágenes por letra.</li><li>Fotos con el rostro de las personas, con iluminación y fondos variados.</li><li>Entrada de 224×224 px, entrenamiento con Teachable Machine y exportación a TensorFlow.js.</li></ol></div>
+</div>
+<h3 style="margin-top:36px">Proceso de construcción</h3>
+<div class="grid4"><div class="card"><small style="color:var(--lnk);font-weight:600;letter-spacing:.1em">01</small><h3 style="margin-top:.3em">Recolección</h3><p class="note" style="margin:0">Reunir diversas imágenes de cada gesto del abecedario de la LSP.</p></div><div class="card"><small style="color:var(--lnk);font-weight:600;letter-spacing:.1em">02</small><h3 style="margin-top:.3em">Etiquetado</h3><p class="note" style="margin:0">Separar las imágenes en carpetas, una por letra.</p></div><div class="card"><small style="color:var(--lnk);font-weight:600;letter-spacing:.1em">03</small><h3 style="margin-top:.3em">Entrenamiento</h3><p class="note" style="margin:0">Entrenar el clasificador con Google Teachable Machine.</p></div><div class="card"><small style="color:var(--lnk);font-weight:600;letter-spacing:.1em">04</small><h3 style="margin-top:.3em">Verificación</h3><p class="note" style="margin:0">Exportar el modelo a TensorFlow.js e integrarlo en la página para verificar la seña.</p></div></div>
+<p class="note">El modelo verifica solo las letras A, B, C y D. Sus resultados dependen de la calidad y variedad de las imágenes de entrenamiento; ampliar el dataset con más usuarios y letras es el siguiente paso del proyecto.</p>
+</div></section>
+
+<section id="resultados"><div class="wrap">
+<p class="eyebrow">Resultados de investigaciones previas</p><h2>Precisión reportada en la literatura</h2>
+<div class="chart card"><svg id="bars" viewBox="0 0 640 300" role="img" aria-label="Gráfico de barras: Galvis-Serrano 88,4 %; Muñoz-Galindez CNN estático 67 %; CNN+LSTM 76 %; Heredia 99,69 %"></svg></div>
+<p class="note">Estos resultados provienen de experimentos distintos y no son comparables de forma directa.</p>
+<h3 style="margin-top:48px">Matriz de confusión <span class="tag">datos ilustrativos</span></h3>
+<div class="chart card"><svg id="cm" viewBox="0 0 320 266" style="min-width:0;max-width:420px;margin:0 auto" role="img" aria-label="Matriz de confusión ilustrativa de 4 clases en tonos azules"></svg></div>
+</div></section>
+
+<section id="equipo" class="alt"><div class="wrap">
+<p class="eyebrow">Equipo</p><h2>Integrantes del proyecto</h2>
+<div class="grid4" style="margin-top:32px" id="team"></div>
+<p style="margin-top:32px;color:var(--mut)">Profesora del curso: <b style="color:var(--tx)">Rocio Del Pilar Checa Fernandez</b> · Inteligencia Artificial Aplicada</p>
+</div></section>
+
+<footer><div class="wrap"><b>HandSign AI</b>
+<p style="margin:.6em 0">Prototipo académico. El modelo reconoce únicamente las letras A, B, C y D, y sus resultados son experimentales: es una herramienta de verificación, no un traductor ni un medio de comunicación.</p>
+<p style="margin:0">Universidad de Lima · Ingeniería · <a href="#dataset">Dataset</a></p></div></footer>
+
+<script>
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const P=[[150,330],[105,295],[70,255],[48,215],[30,178],[118,215],[112,150],[108,105],[105,65],[150,205],[150,135],[150,88],[150,45],[182,212],[188,145],[192,102],[195,64],[212,235],[228,185],[238,152],[246,122]];
+const C=[[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20],[5,9,13,17],[0,17]];
+// Mano del hero
+(()=>{const s=$("hand");
+el("polygon",{points:[0,1,5,9,13,17].map(i=>P[i]).join(" "),fill:"#fff","fill-opacity":.06},s);
+C.slice(0,5).forEach(c=>el("polyline",{points:c.map(i=>P[i]).join(" "),fill:"none",stroke:"#fff","stroke-opacity":.1,"stroke-width":28,"stroke-linecap":"round","stroke-linejoin":"round"},s));
+C.forEach((c,k)=>{const l=el("polyline",{points:c.map(i=>P[i]).join(" "),class:"ln",pathLength:1},s);l.style.animationDelay=(k*.35)+"s"});
+P.forEach((p,i)=>{const c=el("circle",{cx:p[0],cy:p[1],r:i%4==0&&i?4.5:3.4,class:"pt"},s);c.style.animationDelay=(1+i*.08)+"s"})})();
+// Etapas
+const IC=['<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9h.01"/>','<circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 7l8 1M7 8l4 8M17 10l-4 6"/>','<path d="M4 6h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4zM4 16h4v4H4zM8 8l8-2M8 18h8M12 10v6"/>','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'];
+[["Captura del gesto","La seña se captura con la cámara o con una imagen."],["Extracción de características","El modelo identifica similitudes y patrones en las imágenes de una misma seña."],["Clasificación","La imagen se asigna a una de las clases del dataset: las letras A, B, C o D."],["Verificación de exactitud","Se muestra la letra reconocida con su nivel de precisión."]].forEach((s,i)=>{$("steps").insertAdjacentHTML("beforeend",`<div class="card step"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg><br><small>0${i+1}</small><h3>${s[0]}</h3><p>${s[1]}</p></div>`)});
+// Equipo
+["Ricardo César Dioses Solís","Allison Yuriee Machado Yataco","Jennifer Yamile Carrión Arango","Gabriel Alejandro Valentino Rojas Arévalo"].forEach(n=>{const i=n.split(" ");$("team").insertAdjacentHTML("beforeend",`<div class="card"><div class="mono" aria-hidden="true">${i[0][0]}${i[i.length-2][0]}</div><h3>${n}</h3><p class="note" style="margin:0">Integrante</p></div>`)});
+// Clases del dataset
+const CLASSES=['A','B','C','D'],THRESHOLD=.70;
+CLASSES.forEach(c=>$("chips").insertAdjacentHTML("beforeend",`<span>${c}</span>`));
+// Gráfico de barras
+(()=>{const s=$("bars"),D=[["Galvis-Serrano","et al. (2019)",88.4],["Muñoz-Galindez y","Vargas-Cañas (2023)","CNN estático",67],["Muñoz-Galindez y","Vargas-Cañas (2023)","CNN+LSTM",76],["Heredia","et al. (2024)",99.69]];
+[0,25,50,75,100].forEach(v=>{const y=230-v*1.9;el("line",{x1:50,x2:630,y1:y,y2:y,stroke:"#D9E0EB","stroke-width":1},s);const t=el("text",{x:42,y:y+4,"text-anchor":"end","font-size":11},s);t.textContent=v+" %"});
+D.forEach((d,i)=>{const v=d[d.length-1],h=v*1.9,x=70+i*140;el("rect",{x,y:230-h,width:88,height:h,rx:4,fill:i==3?"#0B1F3A":i==0?"#1E3A5F":"#3B6EA5"},s);
+const t=el("text",{x:x+44,y:222-h,"text-anchor":"middle","font-size":13,"font-weight":600},s);t.textContent=String(v).replace(".",",")+" %";
+d.slice(0,-1).forEach((l,j)=>{const q=el("text",{x:x+44,y:250+j*15,"text-anchor":"middle","font-size":11},s);q.textContent=l})})})();
+// Matriz de confusión
+(()=>{const s=$("cm"),L=["A","B","C","D"],n=4;
+for(let r=0;r<n;r++)for(let c=0;c<n;c++){const v=r==c?.86+((r*7)%5)/50:((r*3+c*5)%4)/70,x=70+c*60,y=20+r*50;
+el("rect",{x,y,width:56,height:46,rx:3,fill:`rgb(${Math.round(244-v*233)},${Math.round(246-v*215)},${Math.round(250-v*192)})`},s);
+const t=el("text",{x:x+28,y:y+28,"text-anchor":"middle","font-size":12},s);t.textContent=v.toFixed(2).replace(".",",");t.setAttribute("style",`fill:${v>.5?"#fff":"#0B1F3A"}`)}
+L.forEach((l,i)=>{let a=el("text",{x:98+i*60,y:236,"text-anchor":"middle","font-size":12},s);a.textContent=l;a=el("text",{x:58,y:48+i*50,"text-anchor":"end","font-size":12},s);a.textContent=l});
+let a=el("text",{x:188,y:258,"text-anchor":"middle","font-size":11},s);a.textContent="Clase predicha";
+a=el("text",{x:12,y:117,"font-size":11,transform:"rotate(-90 12 117)","text-anchor":"middle"},s);a.textContent="Clase real"})();
+
+// ---------- Demo ----------
+const MAXB=5*1024*1024,OK=["image/jpeg","image/png","image/webp"];
+let curImg=null;
+const out=$("out"),img=$("img"),ov=$("ov"),go=$("go"),rm=$("rm"),drop=$("drop"),file=$("file");
+function show(k,w,m,extra){out.innerHTML=`<div class="k">${k}</div><div class="w" ${w.length>14?'style="font-size:1.7rem"':''}>${w}</div><div class="m">${m||""}</div>${extra||""}`}
+function idle(){show("Verificación","Sin imagen","Active la cámara o suba una imagen para verificar la seña.")}
+function err(m,x){show("Aviso","No se pudo procesar",m,x)}
+idle();
+
+// predictSign(imagen): usa el modelo cargado (A–D, preprocesamiento de Teachable Machine);
+// sin modelo recurre a predictSim (simulación). Devuelve Promise<{label, confidence}>.
+async function predictSign(src,fl){
+ if(MODEL){const p=await classify(src,fl);let k=0;p.forEach((v,i)=>{if(v>p[k])k=i});const confidence=p[k];return{label:confidence<THRESHOLD?"Por favor inténtelo de nuevo":DISP(LABELS[k]),confidence,real:true}}
+ return predictSim(muestra50(src));
+}
+function predictSim(muestra){
+ return new Promise(res=>setTimeout(()=>{
+  const d=muestra.data;let h=2166136261;
+  for(let i=0;i<d.length;i+=4)h=Math.imul(h^d[i]^(d[i+1]<<3)^(d[i+2]<<5),16777619)>>>0;
+  const confidence=.62+((h>>>8)%37)/100;
+  res({label:confidence<THRESHOLD?"Por favor inténtelo de nuevo":CLASSES[h%CLASSES.length],confidence});
+ },1100));
+}
+function muestra50(im){const c=document.createElement("canvas");c.width=c.height=50;const x=c.getContext("2d");x.drawImage(im,0,0,50,50);return x.getImageData(0,0,50,50)}
+// Detección simulada de manos: zonas de tono de piel (YCbCr). Devuelve caja normalizada o null.
+function detectHands(im){
+ const w=80,h=Math.max(1,Math.round(80*im.naturalHeight/im.naturalWidth)),c=document.createElement("canvas");c.width=w;c.height=h;
+ const x=c.getContext("2d");x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,cols=new Array(w).fill(0),rows=new Array(h).fill(0);let n=0;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,r=d[k],g=d[k+1],b=d[k+2],cb=128-.169*r-.331*g+.5*b,cr=128+.5*r-.419*g-.081*b;
+  if(cb>77&&cb<127&&cr>133&&cr<173&&r>60){cols[i]++;rows[j]++;n++}}
+ if(n/(w*h)<.02||n/(w*h)>.75)return null;
+ const a=(arr,t)=>{const f=arr.findIndex(v=>v>=t),l=arr.length-1-[...arr].reverse().findIndex(v=>v>=t);return[f,l]};
+ const[x0,x1]=a(cols,2),[y0,y1]=a(rows,2);if(x1-x0<4||y1-y0<4)return null;
+ return{x:x0/w,y:y0/h,w:(x1-x0+1)/w,h:(y1-y0+1)/h};
+}
+function drawHand(box){
+ const W=ov.width=img.naturalWidth,H=ov.height=img.naturalHeight,g=ov.getContext("2d");g.clearRect(0,0,W,H);if(!box)return;
+ const s=Math.max(W,H)/420,pt=p=>[(box.x+(p[0]-30)/216*box.w)*W,(box.y+(p[1]-45)/285*box.h)*H];
+ g.lineCap="round";
+ [["rgba(11,31,58,.8)",4*s],["#fff",1.8*s]].forEach(([col,lw])=>{g.strokeStyle=col;g.lineWidth=lw;C.forEach(c=>{g.beginPath();c.forEach((i,k)=>{const[a,b]=pt(P[i]);k?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()})});
+ P.forEach(p=>{const[a,b]=pt(p);g.beginPath();g.arc(a,b,4*s,0,7);g.fillStyle="#fff";g.fill();g.lineWidth=1.5*s;g.strokeStyle="#0B1F3A";g.stroke()});
+}
+function reset(){curImg=null;img.removeAttribute("src");img.alt="";$("prev").hidden=true;drop.hidden=false;go.disabled=rm.disabled=true;file.value="";ov.getContext("2d").clearRect(0,0,ov.width,ov.height);idle()}
+function load(f){if(f&&stream)stopCam();
+ if(!f)return;
+ if(!OK.includes(f.type))return err("Formato no válido. Use una imagen JPG, PNG o WebP.");
+ if(f.size>MAXB)return err("El archivo supera el tamaño máximo de 5 MB.");
+ show("Estado","Cargando","Preparando la imagen…");
+ const u=URL.createObjectURL(f);
+ img.onload=()=>{curImg=img;drawHand(null);$("prev").hidden=false;drop.hidden=true;go.disabled=rm.disabled=false;show("Verificación","Imagen lista","Pulse “Verificar” para procesarla.");go.focus()};
+ img.onerror=()=>{URL.revokeObjectURL(u);reset();err("El archivo está dañado o no es una imagen válida.")};
+ img.alt="Imagen cargada por el usuario ("+f.name+") con una persona realizando una seña";img.src=u;
+}
+go.onclick=async()=>{
+ if(!curImg)return;go.disabled=rm.disabled=true;drawHand(null);
+ out.innerHTML='<div class="spin" role="status"></div><div class="m">Procesando la imagen…</div>';
+ const box=MODEL?{}:detectHands(curImg);
+ if(!box){await new Promise(r=>setTimeout(r,700));rm.disabled=go.disabled=false;
+  return show("Aviso","No se detectan manos","No se encontraron manos en la imagen. Sugerencias:",'<ul class="sug"><li>Use buena iluminación.</li><li>Mantenga las manos visibles.</li><li>Elija un fondo despejado.</li></ul>')}
+ const r=await predictSign(curImg,false);if(!r.real)drawHand(box);
+ const pc=Math.round(r.confidence*100);
+ show("Verificación",r.label,"Precisión: "+pc+" %",`<div class="bar" role="img" aria-label="Precisión ${pc} por ciento"><i style="width:0"></i></div><p class="m" style="font-size:.8rem;margin:14px 0 0;opacity:.8">${r.real?"Modelo propio A–D ejecutándose en su navegador":"Resultado simulado · prototipo académico"}</p>`);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=out.querySelector(".bar i");b&&(b.style.width=pc+"%")}));
+ rm.disabled=go.disabled=false;
+};
+rm.onclick=()=>{reset();drop.focus()};
+drop.onclick=()=>file.click();
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};
+file.onchange=()=>load(file.files[0]);
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("on")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("on")}));
+drop.addEventListener("drop",e=>load(e.dataTransfer.files[0]));
+
+// ---------- Modelo (TensorFlow.js) y cámara ----------
+let MODEL=null,LABELS=['LETRA A','LETRA B','LETRA C','LETRA D'],DISP=l=>l.replace(/^LETRA\s+/i,""),stream=null,hist=[],last="";
+const mst=$("mst"),cam=$("cam"),vid=$("vid"),camwrap=$("camwrap"),guide=$("guide"),flip=$("flip"),sr=$("sr");
+// Recorta el centro en cuadrado y lo escala al tamaño de entrada del modelo.
+function toSquare(src,sz,fl){const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight,s=Math.min(w,h),c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d");if(fl){x.translate(sz,0);x.scale(-1,1)}x.drawImage(src,(w-s)/2,(h-s)/2,s,s,0,0,sz,sz);return c}
+// Entrada normalizada a [-1, 1], como Teachable Machine.
+async function classify(src,fl){
+ const sz=MODEL.inputs[0].shape[1]||224;
+ const o=tf.tidy(()=>MODEL.predict(tf.browser.fromPixels(toSquare(src,sz,fl)).toFloat().div(127.5).sub(1).expandDims(0)));
+ const p=await o.data();o.dispose();return p;
+}
+function fit(){const w=vid.videoWidth,h=vid.videoHeight;if(!w)return;guide.style.width=(w>=h?h/w*100:100)+"%";guide.style.height=(h>=w?w/h*100:100)+"%"}
+vid.onloadedmetadata=fit;
+flip.onchange=()=>{vid.style.transform=flip.checked?"scaleX(-1)":"none"};
+cam.onclick=()=>stream?stopCam():startCam();
+async function startCam(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return err("Este navegador no permite usar la cámara. Suba una imagen.");
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})}
+ catch(e){stream=null;return err("No se pudo acceder a la cámara. Revise los permisos del navegador o suba una imagen.")}
+ reset();vid.srcObject=stream;try{await vid.play()}catch(e){}
+ drop.hidden=true;camwrap.hidden=false;cam.textContent="Detener cámara";go.disabled=rm.disabled=true;
+ fit();out.setAttribute("aria-live","off");hist=[];last="";tick();
+}
+function stopCam(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ vid.srcObject=null;camwrap.hidden=true;drop.hidden=false;cam.textContent="Activar cámara";out.setAttribute("aria-live","polite");last="";idle();
+}
+// Reconocimiento en vivo: promedia las últimas 5 lecturas y actualiza el texto solo si cambia la letra.
+async function tick(){
+ if(!stream)return;
+ if(MODEL&&vid.readyState>=2){
+  try{
+   const p=await classify(vid,flip.checked);hist.push(p);if(hist.length>5)hist.shift();
+   const a=LABELS.map((_,i)=>hist.reduce((s,q)=>s+q[i],0)/hist.length);
+   let k=0;a.forEach((v,i)=>{if(v>a[k])k=i});
+   const c=a[k],lab=c<THRESHOLD?"…":DISP(LABELS[k]),pc=Math.round(c*100);
+   if(lab!==last){last=lab;show("En vivo",lab==="…"?"Sin seña clara":lab,"Precisión: <span id=\"pcv\"></span>",'<div class="bar"><i id="bv" style="width:0"></i></div>');sr.textContent=lab==="…"?"Sin seña clara":"Seña "+lab}
+   const t=$("pcv"),b=$("bv");if(t)t.textContent=pc+" %";if(b)b.style.width=pc+"%";
+  }catch(e){}
+ }else if(!MODEL&&!last){last="x";show("En vivo","Cargando modelo",typeof tf==="undefined"?"No se pudo cargar TensorFlow.js; revise su conexión.":"Espere un momento: el modelo se está preparando.")}
+ setTimeout(tick,150);
+}
+
+// ---------- Modelo Teachable Machine (MobileNet 0.35 + 2 capas densas) incrustado ----------
+// Se reconstruye la arquitectura y se asignan los pesos por nombre de capa.
+const BL=[[48,8],[48,8],[48,16],[96,16],[96,16],[96,24],[144,24],[144,24],[144,24],[144,32],[192,32],[192,32],[192,56],[336,56],[336,56],[336,112]],S2=[1,3,6,13];
+function b64buf(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+function specs(){
+ const tr=[],nt=[],cv=(n,s)=>tr.push([n+"/kernel",s]),dw=(n,c)=>tr.push([n+"/depthwise_kernel",[3,3,c,1]]),
+ bn=(n,c)=>{tr.push([n+"/gamma",[c]],[n+"/beta",[c]]);nt.push([n+"/moving_mean",[c]],[n+"/moving_variance",[c]])};
+ cv("Conv1",[3,3,3,16]);bn("bn_Conv1",16);dw("expanded_conv_depthwise",16);bn("expanded_conv_depthwise_BN",16);cv("expanded_conv_project",[1,1,16,8]);bn("expanded_conv_project_BN",8);
+ let c=8;BL.forEach(([e,o],i)=>{const n="block_"+(i+1);cv(n+"_expand",[1,1,c,e]);bn(n+"_expand_BN",e);dw(n+"_depthwise",e);bn(n+"_depthwise_BN",e);cv(n+"_project",[1,1,e,o]);bn(n+"_project_BN",o);c=o});
+ cv("Conv_1",[1,1,112,1280]);bn("Conv_1_bn",1280);
+ tr.push(["dense_Dense11/kernel",[1280,100]],["dense_Dense11/bias",[100]],["dense_Dense12/kernel",[100,4]]);
+ return [...tr,...nt].map(([name,shape])=>({name,shape,dtype:"float32"}));
+}
+function buildTM(){
+ const L=tf.layers,relu=n=>L.reLU({maxValue:6,name:n}),bn=n=>L.batchNormalization({axis:-1,momentum:.999,epsilon:.001,name:n}),
+ cv=(n,f,k,s,pd)=>L.conv2d({filters:f,kernelSize:k,strides:s||1,padding:pd||"same",useBias:false,name:n}),
+ dw=(n,s,pd)=>L.depthwiseConv2d({kernelSize:3,strides:s,padding:pd,useBias:false,name:n}),
+ pad=n=>L.zeroPadding2d({padding:[[0,1],[0,1]],name:n});
+ const inp=tf.input({shape:[224,224,3],name:"input_1"});
+ let x=pad("Conv1_pad").apply(inp);x=cv("Conv1",16,3,2,"valid").apply(x);x=bn("bn_Conv1").apply(x);x=relu("Conv1_relu").apply(x);
+ x=dw("expanded_conv_depthwise",1,"same").apply(x);x=bn("expanded_conv_depthwise_BN").apply(x);x=relu("expanded_conv_depthwise_relu").apply(x);
+ x=cv("expanded_conv_project",8,1).apply(x);x=bn("expanded_conv_project_BN").apply(x);
+ let c=8;
+ BL.forEach(([e,o],i)=>{const n="block_"+(i+1),s=S2.includes(i+1),r=x;
+  x=cv(n+"_expand",e,1).apply(x);x=bn(n+"_expand_BN").apply(x);x=relu(n+"_expand_relu").apply(x);
+  if(s)x=pad(n+"_pad").apply(x);
+  x=dw(n+"_depthwise",s?2:1,s?"valid":"same").apply(x);x=bn(n+"_depthwise_BN").apply(x);x=relu(n+"_depthwise_relu").apply(x);
+  x=cv(n+"_project",o,1).apply(x);x=bn(n+"_project_BN").apply(x);
+  if(!s&&c===o)x=L.add({name:n+"_add"}).apply([r,x]);
+  c=o;});
+ x=cv("Conv_1",1280,1,1,"valid").apply(x);x=bn("Conv_1_bn").apply(x);x=relu("out_relu").apply(x);
+ x=L.globalAveragePooling2d({name:"gap"}).apply(x);
+ x=L.dense({units:100,activation:"relu",name:"dense_Dense11"}).apply(x);
+ x=L.dense({units:4,activation:"softmax",useBias:false,name:"dense_Dense12"}).apply(x);
+ return tf.model({inputs:inp,outputs:x});
+}
+function setW(m,d){m.layers.forEach(l=>{const k=l.getClassName(),n=l.name;
+ const ks=k==="BatchNormalization"?["gamma","beta","moving_mean","moving_variance"]:k==="DepthwiseConv2D"?["depthwise_kernel"]:k==="Conv2D"?["kernel"]:k==="Dense"?(n==="dense_Dense11"?["kernel","bias"]:["kernel"]):null;
+ if(ks)l.setWeights(ks.map(s=>d[n+"/"+s]))})}
+async function initModel(){
+ try{
+  if(typeof tf==="undefined")throw new Error("tf");
+  await tf.ready();
+  const m=buildTM();setW(m,tf.io.decodeWeights(b64buf(WB64),specs()));
+  tf.tidy(()=>m.predict(tf.zeros([1,224,224,3])));
+  MODEL=m;mst.textContent="listo \u00b7 A, B, C, D";
+ }catch(e){console.error(e);mst.textContent="no disponible"}
+}
+window.addEventListener("load",initModel);
+// Pesos del modelo (archivo model_weights.bin, 2 154 832 bytes) codificados en base64.
+// Se omiten en este anexo por su extensión (aprox. 2,9 millones de caracteres).
+const WB64="[PESOS_DEL_MODELO_EN_BASE64]";
+</script>
+</body>
+</html>
